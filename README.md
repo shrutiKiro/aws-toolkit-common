@@ -49,6 +49,27 @@ Generator tests use input definitions and expected output as fixtures. When you 
 
 Run the suite for each area you touched before opening a pull request.
 
+## Best Practices
+
+### Defining telemetry
+
+- Name metrics `{namespace}_{did|will| }{verb}{Noun}` with the part after the namespace in camelCase, for example `toolkit_didLoadModule` or `s3_uploadObject`. Some legacy metrics break this rule, but new definitions must follow it.
+- Name types in camelCase.
+- Write a detailed description for every metric and type. Descriptions are generated into doc comments and are the source of truth for what a metric means. Mark deprecated metrics in the description.
+- Keep entries in alphabetical order. `npm run fix` in `telemetry/validation` reorders them.
+- Reuse existing types before adding a new one.
+- Do not put sensitive or personally identifiable data in metric fields.
+- Prototype in the toolkit repo first, then move the definitions into `telemetry/definitions` once the generated output looks right.
+- Overriding a metric or type in a toolkit's extra telemetry files replaces all of its values, so check for existing definitions first.
+
+### Making changes
+
+- Run `npm run validate` in `telemetry/validation` before opening a pull request.
+- Run the tests for each generator you changed (see [Test Strategy](#test-strategy)).
+- Keep each pull request focused on one change. Do not reformat unrelated code.
+- Format code to match `.prettierrc`: 4-space indent, single quotes, no semicolons, 120-character lines.
+- Use clear commit messages.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
