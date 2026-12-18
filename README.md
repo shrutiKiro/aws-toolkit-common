@@ -28,6 +28,27 @@ that turn them into typed telemetry code for each toolkit. [Read about telemetry
 
 To add a metric, define it once in `telemetry/definitions`. Each toolkit then regenerates its own code.
 
+## Test Strategy
+
+Each generator has its own tests, and the definitions are validated separately. Tests run in CI on pull requests.
+
+| Area | Tooling | What is tested | Run locally |
+| --- | --- | --- | --- |
+| Definitions (`telemetry/definitions`) | Jest + `validate` script | Definitions conform to `telemetrySchema.json` and the repo's rules | `cd telemetry/validation && npm ci && npm test && npm run validate` |
+| VS Code generator (`telemetry/vscode`) | Jest (`ts-jest`) | Parser and generator output, plus a check of the packaged JSON | `cd telemetry/vscode && npm ci && npm test` |
+| JetBrains generator (`telemetry/jetbrains`) | Gradle (Kotlin tests) | Parser and generator output compared against files in `src/test/resources` | `cd telemetry/jetbrains && ./gradlew build` |
+| C# generator (`telemetry/csharp`) | `dotnet test` | Definitions builder, generator output compared against sample data, and event extensions | `dotnet test -c Release telemetry/csharp/AwsToolkit.Telemetry.sln` |
+
+Generator tests use input definitions and expected output as fixtures. When you change a generator, update the fixtures with it.
+
+### CI
+
+- `lint-telemetry-definitions.yaml` builds and tests the validation code, then validates the definitions.
+- `csharp-ci.yaml` builds and tests the C# solution.
+- `buildspec/` runs the Node, Kotlin and C# test suites in AWS CodeBuild.
+
+Run the suite for each area you touched before opening a pull request.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
